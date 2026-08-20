@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>IRON HUD — Android</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;font-family:Arial,sans-serif}
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#hud{position:fixed;inset:0;color:#35eaff;pointer-events:none;text-shadow:0 0 7px #35eaff}
+.scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(53,234,255,.045) 6px);mix-blend-mode:screen}
+.corner{position:absolute;width:70px;height:70px;border-color:#35eaff;border-style:solid;opacity:.9}
+.tl{top:18px;left:18px;border-width:3px 0 0 3px}.tr{top:18px;right:18px;border-width:3px 3px 0 0}
+.bl{bottom:18px;left:18px;border-width:0 0 3px 3px}.br{bottom:18px;right:18px;border-width:0 3px 3px 0}
+#reticle{position:absolute;left:50%;top:50%;width:120px;height:120px;transform:translate(-50%,-50%);border:1px solid rgba(53,234,255,.8);border-radius:50%;box-shadow:0 0 15px rgba(53,234,255,.45)}
+#reticle:before,#reticle:after{content:"";position:absolute;background:#35eaff;left:50%;top:50%;transform:translate(-50%,-50%)}
+#reticle:before{width:1px;height:150px}.reticle2{position:absolute;inset:28px;border:1px dashed rgba(53,234,255,.7);border-radius:50%}
+#reticle:after{width:150px;height:1px}
+.label{position:absolute;font-size:12px;letter-spacing:2px}.top{top:42px;left:50%;transform:translateX(-50%);font-size:13px}
+.left{left:28px;top:38%;line-height:1.9}.right{right:28px;top:38%;text-align:right;line-height:1.9}
+.bottom{bottom:42px;left:50%;transform:translateX(-50%);letter-spacing:3px}
+#status{position:absolute;top:72px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:2px}
+#start{position:fixed;z-index:5;inset:0;display:flex;align-items:center;justify-content:center;background:#02090b;color:#35eaff}
+button{border:1px solid #35eaff;background:rgba(0,0,0,.65);color:#35eaff;padding:18px 26px;font-size:16px;border-radius:4px;box-shadow:0 0 18px rgba(53,234,255,.35)}
+#err{display:none;position:fixed;z-index:6;inset:0;background:#000;color:#fff;padding:25px;font-size:15px;line-height:1.5}
+</style></head>
+<body>
+<video id="cam" autoplay playsinline muted></video>
+<div id="hud">
+<div class="scan"></div><div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+<div class="label top">STARK HUD // ONLINE</div><div id="status">INITIALIZING CAMERA...</div>
+<div class="label left">TARGET: <span id="target">NONE</span><br>RANGE: <span id="range">--</span><br>POWER: <span id="power">100%</span></div>
+<div class="label right">SYSTEM: OK<br>ARMOR: MK-STYLE<br>VISOR: ACTIVE</div>
+<div id="reticle"><div class="reticle2"></div></div><div class="label bottom">IRON HUD • ANDROID</div>
+</div>
+<div id="start"><button id="go">ACTIVATE CAMERA HUD</button></div><div id="err"></div>
+<script>
+const video=document.getElementById('cam'),start=document.getElementById('start'),status=document.getElementById('status'),err=document.getElementById('err');
+async function startCamera(){try{
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Camera access is not available from this page. Open the file in Chrome.');
+const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
+video.srcObject=stream;await video.play();start.style.display='none';status.textContent='CAMERA ONLINE • SYSTEM READY';
+if(document.documentElement.requestFullscreen){try{await document.documentElement.requestFullscreen()}catch(e){}}
+}catch(e){err.style.display='block';err.innerHTML='<b>CAMERA DID NOT START</b><br><br>'+e.message+'<br><br>Android Chrome may block camera access when an HTML file is opened directly. If that happens, use the local-host method instead of GitHub.';}}
+document.getElementById('go').addEventListener('click',startCamera);
+setInterval(()=>{document.getElementById('power').textContent=(98+Math.floor(Math.random()*3))+'%';document.getElementById('range').textContent=(2+Math.random()*8).toFixed(1)+' M';},1000);
+</script></body></html>
